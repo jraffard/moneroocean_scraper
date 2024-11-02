@@ -16,8 +16,9 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
         MoneroOceanSensor(wallet, "wallet_total_lasthash", "Last Hashrate"),
         MoneroOceanSensor(wallet, "wallet_total_invalidshares", "Invalid Shares"),
         MoneroOceanMinerSensor(wallet, "worker_hash", "worker Hash", miner="worker"),
-        MoneroOceanFlightHash2Sensor(wallet, "worker_hash2", "worker Hash2"),
-        MoneroOceanFlightValidSharesSensor(wallet, "worker_validshares", "worker Valid Shares"),
+        MoneroOceanMinerSensor(wallet, "worker_hash2", "worker Hash2", miner="worker"),
+        MoneroOceanMinerSensor(wallet, "worker_validshares", "worker Valid Shares", miner="worker"),
+        MoneroOceanMinerSensor(wallet, "worker_invalidshares", "worker Invalid Shares", miner="worker"),
     ]
     async_add_entities(sensors, True)
 
@@ -72,29 +73,13 @@ class MoneroOceanMinerSensor(MoneroOceanSensor):
 
         if response.status_code == 200:
             data = response.json()
-            if self._sensor_type == "worker_hash":
+            if self._sensor_type == self._miner.lower()+"_hash":
                 self._state = data.get("hash")
-        else:
-            self._state = None
-
-class MoneroOceanFlightHash2Sensor(MoneroOceanSensor):
-    def update(self):
-        url = f"https://api.moneroocean.stream/miner/{self._wallet}/stats/worker"
-        response = requests.get(url)
-
-        if response.status_code == 200:
-            data = response.json()
-            self._state = data.get("hash2")  # Get specific field for hash2
-        else:
-            self._state = None
-
-class MoneroOceanFlightValidSharesSensor(MoneroOceanSensor):
-    def update(self):
-        url = f"https://api.moneroocean.stream/miner/{self._wallet}/stats/worker"
-        response = requests.get(url)
-
-        if response.status_code == 200:
-            data = response.json()
-            self._state = data.get("validShares")  # Get specific field for valid shares
+            elif self._sensor_type == self._miner.lower()+"_hash2":
+                self._state = data.get("hash2")  # Get specific field for hash2
+            elif self._sensor_type == self._miner.lower()+"_validshares":      
+                self._state = data.get("validShares")  # Get specific field for valid shares
+            elif self._sensor_type == self._miner.lower()+"_invalidshares":      
+                self._state = data.get("invalidShares")  # Get specific field for invalid shares
         else:
             self._state = None
