@@ -15,7 +15,9 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
         MoneroOceanSensor(wallet, "wallet_total_validshares", "Valid Shares"),
         MoneroOceanSensor(wallet, "wallet_total_lasthash", "Last Hashrate"),
         MoneroOceanSensor(wallet, "wallet_total_invalidshares", "Invalid Shares"),
-        MoneroOceanFlightSensor(wallet, "worker", "worker Data"),
+        MoneroOceanFlightHashSensor(wallet, "worker_hash", "worker Hash"),
+        MoneroOceanFlightHash2Sensor(wallet, "worker_hash2", "worker Hash2"),
+        MoneroOceanFlightValidSharesSensor(wallet, "worker_validshares", "worker Valid Shares"),
     ]
     async_add_entities(sensors, True)
 
@@ -58,13 +60,35 @@ class MoneroOceanSensor(SensorEntity):
         else:
             self._state = None
 
-class MoneroOceanFlightSensor(MoneroOceanSensor):
+class MoneroOceanFlightHashSensor(MoneroOceanSensor):
     def update(self):
         url = f"https://api.moneroocean.stream/miner/{self._wallet}/stats/worker"
         response = requests.get(url)
 
         if response.status_code == 200:
             data = response.json()
-            self._state = data  # Store the entire data for further processing if needed
+            self._state = data.get("hash")  # Get specific field for hash
+        else:
+            self._state = None
+
+class MoneroOceanFlightHash2Sensor(MoneroOceanSensor):
+    def update(self):
+        url = f"https://api.moneroocean.stream/miner/{self._wallet}/stats/worker"
+        response = requests.get(url)
+
+        if response.status_code == 200:
+            data = response.json()
+            self._state = data.get("hash2")  # Get specific field for hash2
+        else:
+            self._state = None
+
+class MoneroOceanFlightValidSharesSensor(MoneroOceanSensor):
+    def update(self):
+        url = f"https://api.moneroocean.stream/miner/{self._wallet}/stats/worker"
+        response = requests.get(url)
+
+        if response.status_code == 200:
+            data = response.json()
+            self._state = data.get("validShares")  # Get specific field for valid shares
         else:
             self._state = None
