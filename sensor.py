@@ -15,7 +15,7 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
         MoneroOceanSensor(wallet, "wallet_total_validshares", "Valid Shares"),
         MoneroOceanSensor(wallet, "wallet_total_lasthash", "Last Hashrate"),
         MoneroOceanSensor(wallet, "wallet_total_invalidshares", "Invalid Shares"),
-        MoneroOceanFlightHashSensor(wallet, "worker_hash", "worker Hash"),
+        MoneroOceanMinerSensor(wallet, "worker_hash", "worker Hash", miner="worker"),
         MoneroOceanFlightHash2Sensor(wallet, "worker_hash2", "worker Hash2"),
         MoneroOceanFlightValidSharesSensor(wallet, "worker_validshares", "worker Valid Shares"),
     ]
@@ -60,14 +60,20 @@ class MoneroOceanSensor(SensorEntity):
         else:
             self._state = None
 
-class MoneroOceanFlightHashSensor(MoneroOceanSensor):
+class MoneroOceanMinerSensor(MoneroOceanSensor):
+    
+    def __init__(self, wallet, sensor_type, name, miner):
+        super().__init__(wallet, sensor_type, name)
+        self._miner = miner
+
     def update(self):
-        url = f"https://api.moneroocean.stream/miner/{self._wallet}/stats/worker"
+        url = f"https://api.moneroocean.stream/miner/{self._wallet}/stats/{self._miner}"
         response = requests.get(url)
 
         if response.status_code == 200:
             data = response.json()
-            self._state = data.get("hash")  # Get specific field for hash
+            if self._sensor_type == "worker_hash":
+                self._state = data.get("hash")
         else:
             self._state = None
 
