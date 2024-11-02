@@ -14,6 +14,8 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
         MoneroOceanSensor(wallet, "wallet_total_hash", "HashRate"),
         MoneroOceanSensor(wallet, "wallet_total_hash2", "HashRate2"),
         MoneroOceanSensor(wallet, "wallet_total_validshares", "Valid Shares"),
+        MoneroOceanSensor(wallet, "wallet_total_lasthash", "Last Hashrate"),
+        MoneroOceanSensor(wallet, "wallet_total_invalidshares", "Invalid Shares"),
     ]
     async_add_entities(sensors, True)
 
@@ -53,6 +55,10 @@ class MoneroOceanSensor(SensorEntity):
                 self._state = data.get("hash2")
             elif self._sensor_type == "wallet_total_validshares":
                 self._state = data.get("validShares")
+            elif self._sensor_type == "wallet_total_lasthash":
+                self._state = data.get("lastHash")
+            elif self._sensor_type == "wallet_total_invalidshares":
+                self._state = data.get("invalidShares")
 
         else:
             self._state = None
