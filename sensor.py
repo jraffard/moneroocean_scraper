@@ -19,6 +19,11 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
         MoneroOceanMinerSensor(wallet, "worker_hash2", "worker Hash2", miner="worker"),
         MoneroOceanMinerSensor(wallet, "worker_validshares", "worker Valid Shares", miner="worker"),
         MoneroOceanMinerSensor(wallet, "worker_invalidshares", "worker Invalid Shares", miner="worker"),
+        MoneroOceanMinerSensor(wallet, "worker_hash", "worker Hash", miner="worker"),
+        MoneroOceanMinerSensor(wallet, "worker_hash2", "worker Hash2", miner="worker"),
+        MoneroOceanMinerSensor(wallet, "worker_validshares", "worker Valid Shares", miner="worker"),
+        MoneroOceanMinerSensor(wallet, "worker_invalidshares", "worker Invalid Shares", miner="worker"),
+
     ]
     async_add_entities(sensors, True)
 
