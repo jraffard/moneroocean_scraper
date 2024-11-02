@@ -42,3 +42,21 @@ This project is licensed under the MIT License.
 - Replace `YOUR_WALLET_ADDRESS` with the actual wallet address.
 - Update the `git clone` URL to match your repository's actual URL.
 - Add any additional features or details specific to your implementation as needed.
+
+## Example with apex-card
+
+Add onyour dashbord 
+    ```bash yaml
+
+    type: custom:apexcharts-card
+    graph_span: 1h
+    header:
+        show: true
+        title: ApexCharts-Card
+        show_states: true
+        colorize_states: true
+    series:
+        - entity: sensor.monero_hashrate
+        - entity: sensor.monero_hashrate2
+          type: column
+
