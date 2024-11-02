@@ -50,9 +50,9 @@ class MoneroOceanSensor(SensorEntity):
         if response.status_code == 200:
             data = response.json()
             if self._sensor_type == "wallet_total_due":
-                self._state = data.get("amtDue")
+                self._state = data.get("amtDue") / 1e12
             elif self._sensor_type == "wallet_total_paid":
-                self._state = data.get("amtPaid")
+                self._state = data.get("amtPaid") / 1e12
             elif self._sensor_type == "wallet_total_hash":
                 self._state = data.get("hash")
             elif self._sensor_type == "wallet_total_hash2":
