@@ -1,0 +1,10 @@
+{
+    "domain": "moneroocean",
+    "name": "MoneroOcean Wallet Stats",
+    "documentation": "https://www.home-assistant.io/integrations/unknown",
+    "dependencies": [],
+    "codeowners": ["@jraffard"],
+    "requirements": [],
+    "version": "0.1.0"
+  }
+  
