@@ -45,7 +45,7 @@ This project is licensed under the MIT License.
 
 ## Example with apex-card
 
-Add onyour dashbord 
+Add on your dashboard 
     ```bash yaml
 
     type: custom:apexcharts-card
@@ -59,4 +59,127 @@ Add onyour dashbord
         - entity: sensor.monero_hashrate
         - entity: sensor.monero_hashrate2
           type: column
+
+## Example full page with apex acrd and badge
+
+
+Add on your dashboard 
+    ```bash yaml
+
+    title: monero
+    path: monero
+    cards:
+    - type: custom:apexcharts-card
+        graph_span: 1h
+        header:
+        show: true
+        title: Price
+        show_states: false
+        colorize_states: true
+        series:
+        - entity: sensor.monero_usd_price
+            name: Paid
+            float_precision: 2
+    - type: custom:apexcharts-card
+        graph_span: 1h
+        header:
+        show: true
+        title: Transactions
+        show_states: true
+        colorize_states: true
+        series:
+        - entity: sensor.monero_total_paid
+            name: Paid
+            float_precision: 6
+        - entity: sensor.monero_total_due
+            name: Due
+            float_precision: 6
+    - type: custom:apexcharts-card
+        graph_span: 1h
+        header:
+        show: true
+        title: HashRate
+        show_states: true
+        colorize_states: true
+        series:
+        - entity: sensor.monero_hashrate
+            name: All
+        - entity: sensor.monero_worker_hash
+            name: worker
+        - entity: sensor.monero_worker_hash
+            name: worker
+        - entity: sensor.monero_worker_hash
+            name: Dell
+    - type: custom:apexcharts-card
+        graph_span: 1h
+        header:
+        show: true
+        title: Valid Shares
+        show_states: true
+        colorize_states: true
+        series:
+        - entity: sensor.monero_valid_shares
+            name: All
+        - entity: sensor.monero_worker_valid_shares
+            name: worker
+        - entity: sensor.monero_worker_valid_shares
+            name: worker
+        - entity: sensor.monero_worker_valid_shares
+            name: Dell
+    - type: custom:apexcharts-card
+        graph_span: 1h
+        header:
+        show: true
+        title: Invalid Shares
+        show_states: true
+        colorize_states: true
+        series:
+        - entity: sensor.monero_invalid_shares
+            name: All
+        - entity: sensor.monero_worker_invalid_shares
+            name: worker
+        - entity: sensor.monero_worker_invalid_shares
+            name: worker
+        - entity: sensor.monero_worker_invalid_shares
+            name: Dell
+    - type: custom:apexcharts-card
+        graph_span: 1h
+        header:
+        show: true
+        title: HashRate2
+        show_states: true
+        colorize_states: true
+        series:
+        - entity: sensor.monero_hashrate2
+            name: All
+        - entity: sensor.monero_worker_hash2
+            name: worker
+        - entity: sensor.monero_worker_hash2
+            name: worker
+        - entity: sensor.monero_worker_hash2
+            name: Dell
+    visible:
+    - user: [redacted-user-id]
+    badges:
+    - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.monero_usd_price
+        color: ""
+        state_content:
+        - state
+        - last_changed
+    - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.monero_24h_volume
+        color: ""
+    - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.monero_market_cap
+        color: ""
 
