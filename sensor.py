@@ -8,6 +8,11 @@ DOMAIN = "moneroocean"
 async def async_setup_platform(hass, config, async_add_entities, discovery_info=None):
     wallet = hass.data[DOMAIN]["wallet_address"]
     sensors = [
+        # CoinGecko
+        MoneroSensor("usd_price", "Monero USD Price"),
+        MoneroSensor("market_cap", "Monero Market Cap"),
+        MoneroSensor("volume_24h", "Monero 24h Volume"),
+        # Moneroocean
         MoneroOceanSensor(wallet, "wallet_total_due", "Total Due"),
         MoneroOceanSensor(wallet, "wallet_total_paid", "Total Paid"),
         MoneroOceanSensor(wallet, "wallet_total_hash", "HashRate"),
@@ -30,6 +35,34 @@ async def async_setup_platform(hass, config, async_add_entities, discovery_info=
 
     ]
     async_add_entities(sensors, True)
+
+class MoneroSensor(SensorEntity):
+    def __init__(self, sensor_type, name):
+        self._name = name
+        self._sensor_type = sensor_type
+        self._state = None
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def state(self):
+        return self._state
+
+    def update(self):
+        url = "https://api.coingecko.com/api/v3/simple/price?ids=monero&vs_currencies=usd&include_market_cap=true&include_24hr_vol=true"
+        response = requests.get(url)
+        if response.status_code == 200:
+            data = response.json()["monero"]
+            if self._sensor_type == "usd_price":
+                self._state = data["usd"]
+            elif self._sensor_type == "market_cap":
+                self._state = data["usd_market_cap"]
+            elif self._sensor_type == "volume_24h":
+                self._state = data["usd_24h_vol"]
+        else:
+            self._state = None
 
 class MoneroOceanSensor(SensorEntity):
     def __init__(self, wallet, sensor_type, name):
