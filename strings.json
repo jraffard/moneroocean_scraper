@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MoneroOcean",
+        "description": "Enter the wallet address to monitor.",
+        "data": {
+          "wallet_address": "Wallet address"
+        }
+      }
+    },
+    "error": {
+      "invalid_wallet": "Enter a wallet address of 1 to 256 characters."
+    }
+  }
+}

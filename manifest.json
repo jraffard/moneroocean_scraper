@@ -1,9 +1,11 @@
 {
-  "domain": "moneroocean",  // Unique identifier for the integration within Home Assistant.
-  "name": "MoneroOcean Wallet Stats",  // Display name for the integration in the user interface.
-  "documentation": "https://www.home-assistant.io/integrations/unknown",  // Link to setup and usage documentation for this integration.
-  "dependencies": [],  // List of other integrations this one depends on (none here).
-  "codeowners": ["@jraffard"],  // GitHub username of the primary maintainer of this integration.
-  "requirements": [],  // Required Python modules for this integration (none listed here).
-  "version": "0.2.0"  // Current version of this integration.
+  "domain": "moneroocean",
+  "name": "MoneroOcean",
+  "codeowners": ["@jraffard"],
+  "config_flow": true,
+  "documentation": "https://github.com/jraffard/moneroocean_scraper",
+  "dependencies": [],
+  "requirements": [],
+  "iot_class": "cloud_polling",
+  "version": "0.3.0"
 }
