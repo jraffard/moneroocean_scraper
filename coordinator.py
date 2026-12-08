@@ -21,6 +21,9 @@ COINGECKO_URL = (
     "?ids=monero&vs_currencies=usd&include_market_cap=true&include_24hr_vol=true"
 )
 
+WorkerInfo = dict[str, str | int | float | None]
+CoordinatorData = dict[str, int | float | None | list[WorkerInfo]]
+
 
 def _number(value: Any) -> int | float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -30,7 +33,31 @@ def _number(value: Any) -> int | float | None:
     return value
 
 
-class MoneroOceanCoordinator(DataUpdateCoordinator[dict[str, int | float | None]]):
+def _parse_workers(data: dict[str, Any]) -> list[WorkerInfo]:
+    if "error" in data:
+        raise UpdateFailed("MoneroOcean returned an error for worker statistics")
+
+    workers: list[WorkerInfo] = []
+    for identifier, worker_data in data.items():
+        if identifier == "global":
+            continue
+        if not isinstance(worker_data, dict):
+            raise UpdateFailed("Unexpected MoneroOcean worker statistics")
+        workers.append(
+            {
+                "identifier": identifier,
+                "hashrate": _number(worker_data.get("hash")),
+                "hashrate_2": _number(worker_data.get("hash2")),
+                "total_hashes": _number(worker_data.get("totalHash")),
+                "last_seen": _number(worker_data.get("lts")),
+                "valid_shares": _number(worker_data.get("validShares")),
+                "invalid_shares": _number(worker_data.get("invalidShares")),
+            }
+        )
+    return workers
+
+
+class MoneroOceanCoordinator(DataUpdateCoordinator[CoordinatorData]):
     def __init__(
         self,
         hass: HomeAssistant,
@@ -64,17 +91,19 @@ class MoneroOceanCoordinator(DataUpdateCoordinator[dict[str, int | float | None]
             raise UpdateFailed(f"Unexpected response from {source}: expected an object")
         return data
 
-    async def _async_update_data(self) -> dict[str, int | float | None]:
+    async def _async_update_data(self) -> CoordinatorData:
         wallet_url = MONEROOCEAN_URL.format(wallet=self._wallet)
-        wallet_data, market_data = await asyncio.gather(
+        wallet_data, market_data, workers_data = await asyncio.gather(
             self._async_get_json(wallet_url, "MoneroOcean"),
             self._async_get_json(COINGECKO_URL, "CoinGecko"),
+            self._async_get_json(f"{wallet_url}/allWorkers", "MoneroOcean workers"),
         )
 
         market = market_data.get("monero")
         if not isinstance(market, dict):
             raise UpdateFailed("Unexpected CoinGecko response: missing Monero data")
 
+        workers = _parse_workers(workers_data)
         due = _number(wallet_data.get("amtDue"))
         paid = _number(wallet_data.get("amtPaid"))
 
@@ -89,4 +118,6 @@ class MoneroOceanCoordinator(DataUpdateCoordinator[dict[str, int | float | None]
             "wallet_total_validshares": _number(wallet_data.get("validShares")),
             "wallet_total_invalidshares": _number(wallet_data.get("invalidShares")),
             "wallet_total_lasthash": _number(wallet_data.get("lastHash")),
+            "nb_workers": len(workers),
+            "workers": workers,
         }

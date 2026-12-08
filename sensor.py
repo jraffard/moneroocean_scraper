@@ -1,3 +1,5 @@
+from typing import Any
+
 from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -47,6 +49,7 @@ SENSORS = (
     SensorEntityDescription(key="wallet_total_validshares", name="Monero Valid Shares"),
     SensorEntityDescription(key="wallet_total_invalidshares", name="Monero Invalid Shares"),
     SensorEntityDescription(key="wallet_total_lasthash", name="Monero Last Hashrate"),
+    SensorEntityDescription(key="nb_workers", name="Monero nb_workers"),
 )
 
 
@@ -61,9 +64,7 @@ async def async_setup_entry(
     )
 
 
-class MoneroOceanSensor(
-    CoordinatorEntity[MoneroOceanCoordinator], SensorEntity
-):
+class MoneroOceanSensor(CoordinatorEntity[MoneroOceanCoordinator], SensorEntity):
     _attr_has_entity_name = False
 
     def __init__(
@@ -77,4 +78,13 @@ class MoneroOceanSensor(
 
     @property
     def native_value(self) -> int | float | None:
-        return self.coordinator.data.get(self.entity_description.key)
+        value = self.coordinator.data.get(self.entity_description.key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        return value
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.key != "nb_workers":
+            return None
+        return {"workers": self.coordinator.data["workers"]}

@@ -24,8 +24,11 @@ L'adresse est demandée dans l'interface d'intégration ; aucune configuration Y
 | Monero Valid Shares | MoneroOcean | — |
 | Monero Invalid Shares | MoneroOcean | — |
 | Monero Last Hashrate | MoneroOcean | — |
+| Monero nb_workers | MoneroOcean | — |
 
-Les données sont actualisées toutes les cinq minutes. Chaque actualisation effectue une requête vers MoneroOcean et une vers CoinGecko ; les deux appels sont asynchrones et partent en parallèle, avec un délai maximal de dix secondes par requête.
+Le capteur `sensor.monero_nb_workers` indique le nombre de workers du portefeuille. Ses attributs contiennent la liste `workers`, avec pour chacun son identifiant MoneroOcean, les hashrates, le nombre total de hashes, les parts valides/invalides et `last_seen` (horodatage Unix en secondes). L'entrée `global` de l'API représente le compte entier, elle n'est pas comptée comme un worker.
+
+Les données sont actualisées toutes les cinq minutes. Chaque actualisation effectue deux requêtes vers MoneroOcean (statistiques globales et liste des workers) et une vers CoinGecko ; les trois appels sont asynchrones et partent en parallèle, avec un délai maximal de dix secondes par requête.
 
 Si une API est momentanément inaccessible ou renvoie une réponse invalide, les entités passent en indisponibilité et Home Assistant réessaie lors d'une actualisation ultérieure. Une mesure absente ou non numérique est exposée comme indisponible plutôt que de faire échouer le décodage des autres mesures.
 
