@@ -4,11 +4,13 @@ Cette intégration personnalisée expose les statistiques d'un portefeuille Mone
 
 ## Installation
 
-1. Placez les fichiers de cette intégration dans `config/custom_components/moneroocean/` (le dossier doit contenir `manifest.json`).
+1. Placez les fichiers de cette intégration dans `config/custom_components/moneroocean/` (avec `manifest.json` et `brand/icon.png`).
 2. Redémarrez Home Assistant.
 3. Ouvrez **Paramètres → Appareils et services → Ajouter une intégration**, recherchez **MoneroOcean**, puis saisissez l'adresse du portefeuille à suivre.
 
 L'adresse est demandée dans l'interface d'intégration ; aucune configuration YAML n'est nécessaire. Une seule entrée est créée par adresse de portefeuille. Pour suivre plusieurs portefeuilles, ajoutez l'intégration plusieurs fois.
+
+L'icône de l'intégration est embarquée dans `brand/icon.png` et est prise en charge localement par Home Assistant 2026.3 et versions ultérieures.
 
 ## Capteurs
 
