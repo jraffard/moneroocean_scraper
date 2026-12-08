@@ -12,6 +12,10 @@ L'adresse est demandée dans l'interface d'intégration ; aucune configuration Y
 
 L'icône de l'intégration est embarquée dans `brand/icon.png` et est prise en charge localement par Home Assistant 2026.3 et versions ultérieures.
 
+## Aperçu du tableau de bord
+
+![Aperçu anonymisé de la carte MoneroOcean](images/view_card.png)
+
 ## Capteurs
 
 | Capteur | Source | Unité |
@@ -33,6 +37,107 @@ Le capteur `sensor.monero_nb_workers` indique le nombre de workers du portefeuil
 Les données sont actualisées toutes les cinq minutes. Chaque actualisation effectue deux requêtes vers MoneroOcean (statistiques globales et liste des workers) et une vers CoinGecko ; les trois appels sont asynchrones et partent en parallèle, avec un délai maximal de dix secondes par requête.
 
 Si une API est momentanément inaccessible ou renvoie une réponse invalide, les entités passent en indisponibilité et Home Assistant réessaie lors d'une actualisation ultérieure. Une mesure absente ou non numérique est exposée comme indisponible plutôt que de faire échouer le décodage des autres mesures.
+
+## Exemple de carte Lovelace
+
+Ajoute une carte **Manuel** dans ton tableau de bord Home Assistant et colle cette configuration :
+
+```yaml
+type: vertical-stack
+cards:
+  # PORTEFEUILLE
+  - type: markdown
+    content: |
+      ## ⛏️ MoneroOcean
+      Suivi du minage et des récompenses
+
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: sensor.monero_total_due
+        name: Montant dû
+        icon: mdi:wallet
+
+      - type: tile
+        entity: sensor.monero_total_paid
+        name: Montant payé
+        icon: mdi:cash-check
+
+      - type: tile
+        entity: sensor.monero_nb_workers
+        name: Workers actifs
+        icon: mdi:server
+
+      - type: tile
+        entity: sensor.monero_hashrate
+        name: Hashrate
+        icon: mdi:speedometer
+
+  # PARTS
+  - type: entities
+    title: Parts de minage
+    show_header_toggle: false
+    entities:
+      - entity: sensor.monero_valid_shares
+        name: Parts valides
+        icon: mdi:check-circle
+
+      - entity: sensor.monero_invalid_shares
+        name: Parts invalides
+        icon: mdi:close-circle
+
+  # WORKERS
+  - type: markdown
+    content: |
+      ## 🖥️ Workers
+
+      {% set workers = state_attr('sensor.monero_nb_workers', 'workers') or [] %}
+      {% if workers is iterable and workers is not string and workers | count > 0 %}
+      | Worker | Hashrate | Valides | Invalides |
+      |:--|--:|--:|--:|
+      {% for w in workers %}
+      | {{ w.get('identifier', 'Inconnu') }} | {{ w.get('hashrate', '—') }} H/s | {{ w.get('valid_shares', '—') }} | {{ w.get('invalid_shares', '—') }} |
+      {% endfor %}
+      {% else %}
+      Aucun worker disponible.
+      {% endif %}
+
+  # MARCHE XMR
+  - type: markdown
+    content: |
+      ## 📈 Marché Monero
+
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: sensor.monero_usd_price
+        name: Prix XMR
+        icon: mdi:currency-usd
+
+      - type: tile
+        entity: sensor.monero_market_cap
+        name: Capitalisation
+        icon: mdi:chart-line
+
+      - type: tile
+        entity: sensor.monero_24h_volume
+        name: Volume 24 h
+        icon: mdi:swap-horizontal
+
+  # HISTORIQUE
+  - type: history-graph
+    title: Hashrate - dernières 24 heures
+    hours_to_show: 24
+    entities:
+      - entity: sensor.monero_hashrate
+        name: Hashrate principal
+      - entity: sensor.monero_hashrate_2
+        name: Hashrate secondaire
+```
 
 ## Données et confidentialité
 
